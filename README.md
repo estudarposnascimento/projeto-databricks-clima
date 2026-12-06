@@ -206,6 +206,11 @@ A primeira execução completa do Job foi concluída com status:
 
 ```text
 projeto-databricks-clima/
+├── docs/
+│   ├── arquitetura.md
+│   ├── pipeline.md
+│   ├── resultados_analiticos.md
+│   └── decisoes_tecnicas.md
 │
 ├── notebooks/
 │   ├── 01_extracao_landing.ipynb
