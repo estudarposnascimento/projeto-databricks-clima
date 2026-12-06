@@ -1,0 +1,10 @@
+
+# Configurações locais do VS Code
+.vscode/
+
+# Configurações locais do Databricks CLI
+.databricks/
+
+# Arquivos temporários do sistema
+.DS_Store
+Thumbs.db
