@@ -1,0 +1,78 @@
+
+resources:
+  jobs:
+    job_projeto_clima:
+      name: job_projeto_clima
+
+      max_concurrent_runs: 1
+
+      tasks:
+
+        # 1. EXTRAÇÃO
+        - task_key: extracao_landing
+          notebook_task:
+            notebook_path: ../notebooks/01_extracao_landing.ipynb
+
+        # 2. BRONZE - DUQUE DE CAXIAS
+        - task_key: bronze_duque_de_caxias
+          depends_on:
+            - task_key: extracao_landing
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze.ipynb
+            base_parameters:
+              municipio: duque_de_caxias
+
+        # 3. BRONZE - RIO DE JANEIRO
+        - task_key: bronze_rio_de_janeiro
+          depends_on:
+            - task_key: bronze_duque_de_caxias
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze.ipynb
+            base_parameters:
+              municipio: rio_de_janeiro
+
+        # 4. BRONZE - NITERÓI
+        - task_key: bronze_niteroi
+          depends_on:
+            - task_key: bronze_rio_de_janeiro
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze.ipynb
+            base_parameters:
+              municipio: niteroi
+
+        # 5. BRONZE - NOVA IGUAÇU
+        - task_key: bronze_nova_iguacu
+          depends_on:
+            - task_key: bronze_niteroi
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze.ipynb
+            base_parameters:
+              municipio: nova_iguacu
+
+        # 6. BRONZE - PETRÓPOLIS
+        - task_key: bronze_petropolis
+          depends_on:
+            - task_key: bronze_nova_iguacu
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze.ipynb
+            base_parameters:
+              municipio: petropolis
+
+        # 7. SILVER
+        - task_key: silver
+          depends_on:
+            - task_key: bronze_duque_de_caxias
+            - task_key: bronze_rio_de_janeiro
+            - task_key: bronze_niteroi
+            - task_key: bronze_nova_iguacu
+            - task_key: bronze_petropolis
+          notebook_task:
+            notebook_path: ../notebooks/03_silver.ipynb
+
+        # 8. GOLD
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ../notebooks/04_gold.ipynb
+

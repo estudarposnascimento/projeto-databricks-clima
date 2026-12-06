@@ -1,0 +1,18 @@
+
+bundle:
+  name: projeto-databricks-clima
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: projeto_clima
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-fd4e92e8-3181.cloud.databricks.com
+      profile: CLIMA
