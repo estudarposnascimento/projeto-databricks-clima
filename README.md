@@ -276,3 +276,24 @@ A execução automatizada e a validação dos resultados demonstram a integraç�
 ---
 
 **Projeto desenvolvido para fins de estudo, prática e demonstração de conhecimentos em Engenharia de Dados.**
+
+## Dashboard Climático – Municípios do RJ
+
+Foi desenvolvido e publicado um Dashboard no Databricks AI/BI para apresentação dos resultados da análise climática de cinco municípios do estado do Rio de Janeiro, considerando dados históricos de 2023 a 2025.
+
+### Componentes desenvolvidos
+
+O Dashboard contém:
+
+- **3 cartões de indicadores (KPIs):** apresentação de métricas resumidas da análise climática.
+- **3 gráficos analíticos:** visualização e comparação dos dados climáticos.
+
+### Plataforma e tecnologias
+
+- Databricks AI/BI Dashboards.
+- Consultas SQL.
+- Tabelas analíticas da camada Gold.
+
+### Status
+
+Dashboard criado e publicado com sucesso no Databricks.
