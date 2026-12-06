@@ -1,87 +1,278 @@
-# Projeto Databricks Clima
+# Projeto Databricks Climático — Engenharia de Dados
 
-## Da API à Gold — Engenharia de Dados com Databricks
+## 1. Visão geral
 
-### 1. Objetivo
+Este projeto implementa um pipeline de Engenharia de Dados para coleta, armazenamento, tratamento, validação e análise de dados climáticos de cinco municípios do estado do Rio de Janeiro.
 
-Desenvolver um pipeline de Engenharia de Dados utilizando uma API pública de informações meteorológicas, aplicando arquitetura Medallion, processamento distribuído e boas práticas de qualidade e governança de dados.
+A solução utiliza a API histórica da **Open-Meteo** e a arquitetura Medallion, organizada nas camadas Landing, Bronze, Silver e Gold, utilizando Databricks, Apache Spark, Delta Lake e Unity Catalog.
 
-### 2. Pergunta de negócio
+O pipeline foi automatizado com Databricks Asset Bundles, permitindo a execução sequencial e controlada das etapas de processamento.
 
-Como as condições climáticas variam entre municípios do estado do Rio de Janeiro, e quais municípios apresentam maior volume de precipitação?
+## 2. Objetivos
 
-### 3. Fonte de dados
+- Consumir dados climáticos de uma API REST.
+- Armazenar os dados originais em formato JSON.
+- Implementar uma arquitetura de dados em camadas.
+- Aplicar padronização e transformação dos dados.
+- Implementar regras de qualidade e identificação de rejeições.
+- Utilizar MERGE para processamento incremental.
+- Construir indicadores climáticos por município e por mês.
+- Automatizar a execução por meio de Jobs.
+- Versionar o projeto utilizando Git e GitHub.
 
-- API: Open-Meteo
-- Site: https://open-meteo.com/
-- Formato de origem: JSON
-- Dados: temperatura, precipitação e informações meteorológicas diárias.
-- Período proposto: 2023 a 2025.
+## 3. Fonte de dados
 
-### 4. Tecnologias
+**API:** Open-Meteo — Historical Weather API
 
-- Databricks Free Edition
-- Python
-- PySpark
-- SQL
-- Delta Lake
-- Unity Catalog
-- Databricks Asset Bundles
-- Git e GitHub
+Endereço: https://open-meteo.com/
 
-### 5. Arquitetura
+Período analisado: 01/01/2023 a 31/12/2025.
 
-O projeto utilizará a arquitetura Medallion:
+Municípios:
 
-**Landing:** armazenamento dos arquivos JSON originais.
+| Município | Latitude | Longitude |
+|---|---:|---:|
+| Duque de Caxias | -22.7856 | -43.3117 |
+| Rio de Janeiro | -22.9068 | -43.1729 |
+| Niterói | -22.8832 | -43.1034 |
+| Nova Iguaçu | -22.7592 | -43.4511 |
+| Petrópolis | -22.5050 | -43.1789 |
 
-**Bronze:** ingestão dos dados brutos em tabelas Delta.
+Variáveis climáticas coletadas:
 
-**Silver:** padronização, tipagem, contratos, controle de versões e regras de qualidade.
+- Temperatura média diária.
+- Temperatura máxima diária.
+- Temperatura mínima diária.
+- Precipitação acumulada.
+- Chuva acumulada.
+- Horas de precipitação.
+- Código de condição climática.
 
-**Gold:** disponibilização de indicadores e agregações para análise de negócio.
+Os dados são históricos e possuem frequência diária.
 
-### 6. Municípios analisados
+## 4. Tecnologias utilizadas
 
-- Duque de Caxias — RJ
-- Rio de Janeiro — RJ
-- Niterói — RJ
-- Nova Iguaçu — RJ
-- Petrópolis — RJ
+| Tecnologia | Aplicação |
+|---|---|
+| Python | Integração e desenvolvimento |
+| Databricks | Ambiente de Engenharia de Dados |
+| Apache Spark | Processamento distribuído |
+| PySpark | Transformação dos dados |
+| Delta Lake | Armazenamento em tabelas Delta |
+| Unity Catalog | Governança e organização dos dados |
+| Open-Meteo API | Fonte de dados climáticos |
+| Databricks Asset Bundles | Implantação e gerenciamento do Job |
+| Git | Controle de versão |
+| GitHub | Repositório do projeto |
+| Visual Studio Code | Ambiente de desenvolvimento |
 
-### 7. Indicadores de negócio
+## 5. Arquitetura de dados
 
-1. Precipitação acumulada por município.
-2. Temperatura média mensal.
-3. Temperatura mínima e máxima.
-4. Quantidade de dias com chuva.
-5. Ranking de precipitação entre municípios.
+O projeto utiliza a arquitetura Medallion, com quatro etapas principais.
 
-### 8. Boas práticas de Engenharia de Dados
+### Landing — Dados originais
 
-- Idempotência no processamento.
-- MERGE com controle de versão.
-- Contratos explícitos de dados.
-- Data Quality com regras documentadas.
-- Rastreabilidade da ingestão.
-- Conferência dos registros entre camadas.
-- Automação por Jobs.
-- Versionamento do código pelo GitHub.
+Responsável pela extração dos dados da API Open-Meteo.
 
-### 9. Estrutura de dados
+Características:
+- Consumo da API histórica.
+- Coleta de cinco municípios.
+- Três anos de dados por município.
+- Armazenamento dos arquivos originais em JSON.
+- Organização por município e ano.
 
-Catálogo: `projeto_clima`
+Resultado:
+- 15 arquivos JSON.
+- 5.480 registros climáticos.
 
-Schemas:
-- `bronze`
-- `silver`
-- `gold`
+### Bronze — Dados brutos estruturados
 
-Volume:
-- `landing`
+Responsável pela leitura dos arquivos Landing e persistência dos dados em tabelas Delta.
 
-### 10. Status do projeto
+Foram criadas cinco tabelas:
 
-Em desenvolvimento.
+- `clima_duque_de_caxias`
+- `clima_rio_de_janeiro`
+- `clima_niteroi`
+- `clima_nova_iguacu`
+- `clima_petropolis`
 
-Projeto acadêmico de Engenharia de Dados, com implementação progressiva das etapas de ingestão, transformação, validação, disponibilização e orquestração.
+Cada tabela contém 1.096 registros.
+
+### Silver — Dados tratados e validados
+
+Responsável pela padronização, tipagem, validação e consolidação dos dados.
+
+Tabela principal:
+
+`projeto_clima.silver.clima_diario`
+
+Principais tratamentos:
+- Conversão de datas e tipos numéricos.
+- Padronização das colunas.
+- Definição de chave lógica por município e data.
+- Identificação de registros inválidos.
+- Controle de duplicidades.
+- Implementação de MERGE incremental.
+
+Tabela de rejeições:
+
+`projeto_clima.silver.rejeicoes`
+
+Regras de qualidade:
+- Município e data não podem ser nulos.
+- Temperatura máxima não pode ser inferior à mínima.
+- Precipitação e chuva não podem apresentar valores negativos.
+- Não podem existir duplicidades por município e data.
+
+Resultado da validação:
+- 5.480 registros válidos.
+- Nenhuma rejeição na carga validada.
+- Nenhuma duplicidade identificada.
+
+### Gold — Indicadores e agregações
+
+Responsável pela disponibilização de dados consolidados para análises.
+
+Tabelas criadas:
+
+**Indicadores por município**
+
+`projeto_clima.gold.indicadores_municipio`
+
+Resultado: 5 registros, um para cada município.
+
+**Resumo mensal**
+
+`projeto_clima.gold.resumo_mensal`
+
+Resultado: 180 registros, correspondentes a cinco municípios ao longo de 36 meses.
+
+Foram realizadas reconciliações entre os dados Silver e Gold para validar os resultados das agregações.
+
+## 6. Orquestração e automação
+
+O pipeline foi configurado utilizando Databricks Asset Bundles.
+
+Job:
+
+`job_projeto_clima`
+
+O Job possui oito tarefas:
+
+1. Extração Landing.
+2. Bronze — Duque de Caxias.
+3. Bronze — Rio de Janeiro.
+4. Bronze — Niterói.
+5. Bronze — Nova Iguaçu.
+6. Bronze — Petrópolis.
+7. Silver.
+8. Gold.
+
+As tarefas possuem dependências configuradas para garantir que cada camada seja executada após a conclusão das etapas necessárias.
+
+A implantação foi realizada com o Databricks CLI.
+
+Comandos utilizados:
+
+```bash
+databricks bundle validate -t dev
+databricks bundle plan -t dev
+databricks bundle deploy -t dev
+```
+
+A primeira execução completa do Job foi concluída com status:
+
+`Succeeded`
+
+## 7. Resultados obtidos
+
+| Indicador | Resultado |
+|---|---:|
+| Municípios analisados | 5 |
+| Anos analisados | 3 |
+| Dias por município | 1.096 |
+| Arquivos JSON | 15 |
+| Registros Landing | 5.480 |
+| Registros Bronze | 5.480 |
+| Registros Silver | 5.480 |
+| Rejeições na carga validada | 0 |
+| Indicadores municipais | 5 |
+| Registros do resumo mensal | 180 |
+| Tarefas do Job | 8 |
+| Execução do Job | Succeeded |
+
+## 8. Estrutura do projeto
+
+```text
+projeto-databricks-clima/
+│
+├── notebooks/
+│   ├── 01_extracao_landing.ipynb
+│   ├── 02_bronze.ipynb
+│   ├── 03_silver.ipynb
+│   └── 04_gold.ipynb
+│
+├── resources/
+│   └── clima_job.yml
+│
+├── databricks.yml
+├── .gitignore
+└── README.md
+```
+
+## 9. Como executar
+
+### Pré-requisitos
+
+- Conta e Workspace Databricks.
+- Visual Studio Code.
+- Git.
+- Databricks CLI.
+- Repositório do projeto.
+
+### Configuração de autenticação
+
+Configure um perfil de autenticação para o Workspace Databricks:
+
+```bash
+databricks auth login --host https://SEU-WORKSPACE --profile CLIMA
+```
+
+### Validar o Bundle
+
+```bash
+databricks bundle validate -t dev
+```
+
+### Planejar a implantação
+
+```bash
+databricks bundle plan -t dev
+```
+
+### Implantar o Job
+
+```bash
+databricks bundle deploy -t dev
+```
+
+Após a implantação, acesse Jobs & Pipelines no Databricks e execute o Job `job_projeto_clima`.
+
+## 10. Repositório
+
+GitHub:
+
+https://github.com/estudarposnascimento/projeto-databricks-clima
+
+## 11. Considerações finais
+
+O projeto demonstra a implementação de um pipeline de Engenharia de Dados utilizando tecnologias modernas de processamento e armazenamento.
+
+Foram aplicados conceitos de ingestão de APIs REST, arquitetura Medallion, processamento com Spark, tabelas Delta, qualidade de dados, processamento incremental, agregações analíticas, governança e orquestração.
+
+A execução automatizada e a validação dos resultados demonstram a integração entre as diferentes etapas do pipeline.
+
+---
+
+**Projeto desenvolvido para fins de estudo, prática e demonstração de conhecimentos em Engenharia de Dados.**
